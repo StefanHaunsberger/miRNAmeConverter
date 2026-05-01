@@ -9,13 +9,13 @@ Description: Translating mature miRNA names to different
         checking names for validity and detecting miRBase version of
         a given set of names (data from http://www.mirbase.org/).
 License: Artistic-2.0
-Imports: DBI, AnnotationDbi, reshape2
+Imports: methods, DBI, AnnotationDbi, reshape2
 Depends: miRBaseVersions.db (>= 1.3.0)
 biocViews: Preprocessing, miRNA
 LazyData: TRUE
-Suggests: methods, testthat, knitr, rmarkdown
+Suggests: testthat, knitr, rmarkdown
 VignetteBuilder: knitr
-RoxygenNote: 6.0.1
+RoxygenNote: 7.3.3
 NeedsCompilation: no
 Author: Stefan Haunsberger [aut, cre]
 Maintainer: Stefan J. Haunsberger <stefan.haunsberger@gmail.com>

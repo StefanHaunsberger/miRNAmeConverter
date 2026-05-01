@@ -153,6 +153,7 @@ setMethod(
 #'
 #' @seealso \code{\link{new}}
 #' @author Stefan Haunsberger
+#' @importFrom methods new
 #' @export MiRNANameConverter
 setMethod(
    f = "MiRNANameConverter",
@@ -480,7 +481,7 @@ setMethod(
 #' @param versions An integer or numerical vector containing the target versions
 #' @param sequenceFormat Integer value indicating the return format for the
 #' data frame containing sequence information
-#' {1=only sequences, 2=miRNA name and sequence}
+#' \{1=only sequences, 2=miRNA name and sequence\}
 #' @param verbose A boolean to either show more (TRUE) or less information
 #' (FALSE)
 #' @return A (n x m) data frame where n is the number of valid miRNAs and m the

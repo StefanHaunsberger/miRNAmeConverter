@@ -16,6 +16,7 @@
 # nc = MiRNANameConverter(); # Instance of class 'MiRNANameConverter'
 # .dbconn(nc) =
 #' @author Stefan Haunsberger
+#' @noRd
 # @rdname dbconn-set
 # @export
 setGeneric(

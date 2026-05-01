@@ -4,7 +4,9 @@
 \name{example.miRNAs}
 \alias{example.miRNAs}
 \title{miRNA names.}
-\format{A \code{character} vector containing names.}
+\format{
+A \code{character} vector containing names.
+}
 \usage{
 example.miRNAs
 }

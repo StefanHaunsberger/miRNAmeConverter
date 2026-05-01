@@ -2,8 +2,8 @@
 % Please edit documentation in R/MiRNANameConverter.R
 \docType{package}
 \name{miRNAmeConverter}
-\alias{miRNAmeConverter}
 \alias{miRNAmeConverter-package}
+\alias{miRNAmeConverter}
 \title{MiRNANameConverter constructor}
 \description{
 This function returns an instance of a MiRNANAmeConverter class.
