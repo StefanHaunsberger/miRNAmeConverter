@@ -1,3 +1,24 @@
+CHANGES IN VERSION 1.7.6
+------------------------
+
+NEW FEATURES
+
+    o Support for miRBase release 22.1 (alias of v22.0). The default
+      translation target (`currentVersion`) is now 22.1.
+
+SIGNIFICANT USER-LEVEL CHANGES
+
+    o `validVersions` now includes 22.0 and 22.1.
+    o Requires miRBaseVersions.db (>= 1.3.0).
+
+BUG FIXES
+
+    o `checkMiRNAName()` and `assessMiRNASwappingMIMAT()` no longer fail with
+      "no such table" errors. The underlying helper views in
+      miRBaseVersions.db (`vw-mimat-mirna-unique` and
+      `vw-mimat-mirna-swapped-mimat`) are now reliably shipped.
+
+
 CHANGES IN VERSION 1.7.2
 ------------------------
 

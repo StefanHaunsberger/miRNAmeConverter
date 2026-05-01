@@ -136,9 +136,9 @@ An instance of the `MiRNANameConverter` class can be created by calling the
 ```r
 > MiRNANameConverter()
 An object of class: MiRNANameConverter
-- Most recent miRBase version provided in the package:[1] 22
-- Valid miRBase versions:  [1] 22.0 21.0 20.0 19.0 18.0 17.0 16.0 15.0 14.0 13.0 12.0 11.0 10.1 10.0
-[15]  9.2  9.1  9.0  8.2  8.1  8.0  7.1  6.0
+- Most recent miRBase version provided in the package:[1] 22.1
+- Valid miRBase versions:  [1] 22.1 22.0 21.0 20.0 19.0 18.0 17.0 16.0 15.0 14.0 13.0 12.0 11.0 10.1
+[15] 10.0  9.2  9.1  9.0  8.2  8.1  8.0  7.1  6.0
 - Number of species: [1] 277
 - Number of database entries among all versions: [1] 291613
 ```
@@ -197,24 +197,24 @@ Translating miRNA names to different versions is the most required function.
 Let us assume we found a paper that shows that the miRNA `"hsa-miR-422b"` is 
 significantly differentially expressed under certain conditions. Assume further, 
 that we did a similar experiment but this miRNA does not show up in our analysis. 
-Instead we got `"hsa-miR-378a-3p"` from miRBase version 21. We see, that the 
-previous paper was released a couple of years ago so there might be a chance 
-that their miRNA could now run under a different name. We apply the 
-`translateMiRNAName` function with `hsa-miR-422b` as miRNA parameter and no 
-version. With no given version the function returns the miRBase version 21 
-by default.
+Instead we got `"hsa-miR-378a-3p"` from a recent miRBase release. We see, that the
+previous paper was released a couple of years ago so there might be a chance
+that their miRNA could now run under a different name. We apply the
+`translateMiRNAName` function with `hsa-miR-422b` as miRNA parameter and no
+version. With no given version the function returns the current miRBase version
+(22.1) by default.
 
 ```r
 > miRNA.paper = "hsa-miR-422b";
 > nc = MiRNANameConverter()             # Create MiRNANameConverter object
 > translateMiRNAName(nc, miRNA.paper)   # Translate miRNA names
-                   mimat        input           v22.0
+                   mimat        input           v22.1
 MIMAT0000732 MIMAT0000732 hsa-miR-422b hsa-miR-378a-3p
 ```
 
-The result shows that these two miRNAs are actually the same. This is because 
-`"hsa-miR-422b"` is last listed in miRBase version 9.2. In version 10.0 it was 
-named `"hsa-miR-378"` which in the current version 21.0 runs under the name 
+The result shows that these two miRNAs are actually the same. This is because
+`"hsa-miR-422b"` is last listed in miRBase version 9.2. In version 10.0 it was
+named `"hsa-miR-378"` which in the current version 22.1 runs under the name
 `"hsa-miR-378a-3p"`.
 
 Another example with more diverse input names is shown below, with the 
@@ -232,12 +232,12 @@ respective console output and the entry in the attribute `description`.
                               )        
 Following miRNA will be neglected (not listed in miRBase):
 bpcv1-miR-B23
-Following miRNA is not listed in the current miRBase version 22.0.
+Following miRNA is not listed in the current miRBase version 22.1.
 hsa-miR-128b
 ```
 
-The console output shows us that one of the input values is not a miRNA 
-(`"bpcv1-miR-B23"`) and another is not listed in miRBase version 21 
+The console output shows us that one of the input values is not a miRNA
+(`"bpcv1-miR-B23"`) and another is not listed in the current miRBase version
 (`"hsa-miR-128b"`).
 
 ```r
@@ -273,7 +273,7 @@ mmu-miR-872     mmu-miR-872
                                                                information
 bpcv1-miR-B23               This name is not listed in any miRBase version.
 ebv-miR-BART5                                                            OK
-hsa-miR-128b  This miRNA is not listed in the current miRBase version 22.0.
+hsa-miR-128b  This miRNA is not listed in the current miRBase version 22.1.
 hsa-miR-213                                                              OK
 mmu-miR-302b*                                                            OK
 mmu-miR-872                                                              OK
@@ -324,7 +324,7 @@ result = translateMiRNAName(            # Translate names
 ```
 ## 	Following miRNA will be neglected (not listed in miRBase):
 ## bpcv1-miR-B23
-## 	Following miRNA is not listed in the current miRBase version 22.0.
+## 	Following miRNA is not listed in the current miRBase version 22.1.
 ## hsa-miR-128b
 ```
 

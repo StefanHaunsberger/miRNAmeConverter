@@ -215,23 +215,23 @@ miRNA names.
 
 Translating miRNA names to different versions is the most required function. 
 Let us assume we found a paper that shows that the miRNA `"hsa-miR-422b"` is 
-significantly differentially expressed under certain conditions. Assume further, 
-that we did a similar experiment but this miRNA does not show up in our analysis. 
-Instead we got `"hsa-miR-378a-3p"` from miRBase version 21. We see, that the 
-previous paper was released a couple of years ago so there might be a chance 
-that their miRNA could now run under a different name. We apply the 
-`translateMiRNAName` function with `hsa-miR-422b` as miRNA parameter and no 
-version. With no given version the function returns the miRBase version 21 
-by default.
+significantly differentially expressed under certain conditions. Assume further,
+that we did a similar experiment but this miRNA does not show up in our analysis.
+Instead we got `"hsa-miR-378a-3p"` from a recent miRBase release. We see, that the
+previous paper was released a couple of years ago so there might be a chance
+that their miRNA could now run under a different name. We apply the
+`translateMiRNAName` function with `hsa-miR-422b` as miRNA parameter and no
+version. With no given version the function returns the current miRBase version
+(22.1) by default.
 ```{r highlight = TRUE}
 miRNA.paper = "hsa-miR-422b";
 nc = MiRNANameConverter();             # Create MiRNANameConverter object
 translateMiRNAName(nc, miRNA.paper);   # Translate miRNA names
 ```
 
-The result shows that these two miRNAs are actually the same. This is because 
-`"hsa-miR-422b"` is last listed in miRBase version 9.2. In version 10.0 it was 
-named `"hsa-miR-378"` which in the current version 21.0 runs under the name 
+The result shows that these two miRNAs are actually the same. This is because
+`"hsa-miR-422b"` is last listed in miRBase version 9.2. In version 10.0 it was
+named `"hsa-miR-378"` which in the current version 22.1 runs under the name
 `"hsa-miR-378a-3p"`.
 
 Another example with more diverse input names is shown below, with the 
@@ -244,12 +244,12 @@ result = translateMiRNAName(            # Translate names
                             nc
                             ,miRNAs
                             ,sequenceFormat = 1
-                            ,versions = c(8, 8.1, 18, 21)
-                            );        
+                            ,versions = c(8, 8.1, 18, 22)
+                            );
 ```
 
-The console output shows us that one of the input values is not a miRNA 
-(`"bpcv1-miR-B23"`) and another is not listed in miRBase version 21 
+The console output shows us that one of the input values is not a miRNA
+(`"bpcv1-miR-B23"`) and another is not listed in miRBase version 22
 (`"hsa-miR-128b"`).
 
 ```{r highlight = TRUE}
@@ -284,7 +284,7 @@ result = translateMiRNAName(            # Translate names
                             nc
                             ,miRNAs
                             ,sequenceFormat = 2
-                            ,versions = c(17, 19, 21)
+                            ,versions = c(17, 19, 22)
                             );
 attr(result, 'sequence');
 ```

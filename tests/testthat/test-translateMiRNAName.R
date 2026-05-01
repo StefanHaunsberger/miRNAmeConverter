@@ -135,4 +135,30 @@ test_that("Checking attribute 'description' as well incl. sequenceFormat=2", {
 
 		});
 
+test_that("v22.1 alias yields identical results to v22.0", {
+
+            # miRBase 22.1 only updated the high-confidence subset; sequences,
+            # accessions and names are identical to v22.0. Translating to 22.1
+            # must therefore agree with 22.0 row-for-row.
+            miRNAs = c("hsa-let-7a", "hsa-miR-29a", "mmu-miR-872")
+
+            r220 = translateMiRNAName(nc, miRNAs,
+                                      versions = c(22.0), verbose = FALSE)
+            r221 = translateMiRNAName(nc, miRNAs,
+                                      versions = c(22.1), verbose = FALSE)
+
+            expect_equal(r220$v22.0, r221$v22.1)
+            expect_equal(attr(r220, "sequence")$v22.0,
+                         attr(r221, "sequence")$v22.1)
+
+        });
+
+test_that("currentVersion is 22.1 and validVersions covers 22.0/22.1", {
+
+            expect_equal(currentVersion(nc), 22.1)
+            expect_true(22.0 %in% validVersions(nc))
+            expect_true(22.1 %in% validVersions(nc))
+
+        });
+
 rm(nc);
