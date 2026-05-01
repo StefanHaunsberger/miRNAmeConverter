@@ -11,3 +11,6 @@ vignettes/*.txt
 
 .svn*
 .svn/
+
+CLAUDE.md
+.claude/*
