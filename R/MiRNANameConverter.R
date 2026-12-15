@@ -1068,7 +1068,11 @@ setMethod(
       stop(paste("type", type, "not supported (supported are 'mi' and 'mimat')"));
     }
     
-    # Send SQL request
+    # Send SQL request. miRBase 22.1 is an alias of 22.0 in miRBaseVersions.db
+    # (no rows of its own), so query the data version and label the rows with
+    # the requested version.
+    version = unique(version);
+    dataVersion = vapply(version, .dataVersion, numeric(1));
     mirDf =
       DBI::dbGetQuery(conn = this@.dbconn,
       sprintf("SELECT accession, name, version, organism
@@ -1076,7 +1080,18 @@ setMethod(
               WHERE version IN (%s) AND organism IN (\"%s\")
               ORDER BY version ASC",
               type,
-              paste(version, collapse = ", "), paste(species, collapse = "\", \"")));
+              paste(unique(dataVersion), collapse = ", "), paste(species, collapse = "\", \"")));
+    mirDf = do.call(rbind, lapply(seq_along(version), function(i) {
+      rows = mirDf[mirDf$version == dataVersion[i], , drop = FALSE];
+      rows$version = rep(version[i], nrow(rows));
+      rows;
+    }));
+    if (nrow(mirDf) == 0) {
+      message(sprintf("\tNo %s entries for species %s in miRBase version(s) %s.",
+                      type, paste(species, collapse = ", "),
+                      paste(sprintf("%2.1f", version), collapse = ", ")));
+      return(data.frame(accession = character(), organism = character()));
+    }
     mirDf$version = paste0("v", mirDf$version);
     
     miRNAs.swapping = suppressMessages(assessMiRNASwappingMIMAT(this,mirDf$name));

@@ -18,6 +18,12 @@ SIGNIFICANT USER-LEVEL CHANGES
     o `validVersions()` now lists versions newest first.
     o Requires miRBaseVersions.db (>= 1.4.0).
 
+BUG FIXES
+
+    o `getMirnasForMirbaseVersion()` returns the 22.0 entries for version
+      22.1 (an alias of 22.0) instead of failing or silently dropping it, and
+      returns an empty data frame with a message when nothing matches.
+
 
 CHANGES IN VERSION 1.43.1
 -------------------------
