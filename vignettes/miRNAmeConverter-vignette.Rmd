@@ -1,0 +1,339 @@
+---
+title: "miRNAmeConverter: translating mature miRNA names across miRBase versions"
+author: "Stefan J. Haunsberger"
+date: '`r Sys.Date()`'
+output:
+  BiocStyle::html_document:
+    toc: true
+    toc_depth: 3
+csl: apa.csl
+bibliography: references.bib
+vignette: >
+  %\VignetteIndexEntry{miRNAmeConverter}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+The [miRBase](https://www.mirbase.org) database [@Griffiths-Jones01012004;
+@Griffiths-Jones01012006; @Griffiths-Jones01012008; @Kozomara01012011;
+@Kozomara01012014] is the official repository for miRNAs and includes a miRNA
+naming convention [@AMBROS01032003; @meyers2008criteria].
+Over the years miRNAs have been added to, or deleted from, the database, and
+many miRNA names have changed. As a result, each version of the miRBase
+database can differ substantially from previous versions. With one or two
+miRNAs this can be checked by hand on the miRBase website. With larger sets of
+miRNAs it becomes labour intensive and prone to mistakes.
+When working with a set of miRNAs, useful information includes
+
+* whether a certain miRNA name exists in the miRBase database,
+* the miRNA sequence in a certain miRBase version,
+* whether a given miRNA is still considered to be a miRNA,
+* the miRNA names in the most recent miRBase version,
+* the respective miRNA name in a different miRBase version, for using other
+  services, such as miRNA target databases, and
+* the precursor (hairpin) a mature miRNA is processed from, and vice versa.
+
+The _miRNAmeConverter_ package has been developed for handling these naming
+challenges.
+
+A web interface for the `translateMiRNAName` function, based on shiny, is
+also available:
+[miRNAmeConverter-web](https://www.systemsmedicineireland.ie/tools/mirna-name-converter/).
+
+# Introduction
+
+The main functions of _miRNAmeConverter_
+
+- check mature miRNA names for validity,
+- determine the most likely miRBase version of a given set of miRNAs,
+- translate mature miRNA names to different versions (including sequences) and
+- link mature miRNAs to their precursors, and precursors to their mature
+  miRNAs.
+
+Translating miRNA names to different versions is especially useful when
+combining miRBase with other tools. Target databases such as
+[miRTarBase](https://mirtarbase.cuhk.edu.cn/), for example, are built on a
+specific miRBase release and expect its names. _miRNAmeConverter_ handles
+large sets of miRNA names and can therefore easily be used in workflows.
+
+The data set included in the package, `example.miRNAs`, is a collection of
+human miRNA names. It consists of valid miRNA names (some duplicated),
+incorrect names and features used as controls in experiments, such as RNU44,
+a housekeeping gene on HT-qPCR assay plates from Applied Biosystems.
+
+Load the package with:
+
+```{r load}
+library(miRNAmeConverter)
+```
+
+## Citing miRNAmeConverter
+
+To give the authors credit for their work, please cite the publication when
+you use _miRNAmeConverter_:
+
+```{r citation}
+citation("miRNAmeConverter")
+```
+
+## Database
+
+All data used by _miRNAmeConverter_ comes from the `miRBaseVersions.db`
+annotation package [@mirbaseversionscite]. It holds the mature miRNA names,
+accessions and sequences of every supported miRBase release, the precursor
+(hairpin) miRNAs, and the links between mature miRNAs and their precursors.
+
+## miRNA name input values
+
+According to the miRBase nomenclature, `hsa-mir-29a` is the name of a
+stem-loop (precursor) sequence. With a capital 'R', `hsa-miR-29a` is the name
+of a mature miRNA (`hsa-miR-29a-3p` in the current version). The `miRNAs`
+argument of the functions must be a `character` vector. Names are matched
+**case-insensitively**: as input for the functions working on mature miRNAs,
+`hsa-mir-29a` and `hsa-miR-29a` are therefore both treated as the mature
+miRNA name `hsa-miR-29a`.
+
+# The MiRNANameConverter class
+
+The MiRNANameConverter class is written in S4 style. All functions offered by
+_miRNAmeConverter_ are methods of this class. The following figure is a
+simplified class diagram with the class attributes and the main methods (not
+every method is shown):
+
+![Simplified class diagram of the MiRNANameConverter class](class-diagram.png)
+
+All exported functions can be listed with
+
+```{r ls}
+ls("package:miRNAmeConverter")
+```
+
+and the slot names (attributes) of the class with
+
+```{r slots}
+slotNames("MiRNANameConverter")
+```
+
+An instance of the `MiRNANameConverter` class is created by calling the
+`MiRNANameConverter` function. It is all the functions below need:
+
+```{r constructor}
+nc = MiRNANameConverter()
+nc
+```
+
+# Use cases
+
+## Check for valid miRNA names
+
+### Valid input values
+
+Given a set of mature miRNA names, we would like to check whether they are
+actual miRNA names that are, or were, listed in any miRBase version:
+
+```{r check-valid}
+miRNAs = c("hsa-miR-422b", "mmu-mir-872", "gra-miR157b", "cel-miR-56*")
+checkMiRNAName(nc, miRNAs)
+```
+
+### Mixed input values
+
+The following set contains valid as well as invalid names:
+
+```{r check-mixed}
+# "RNU-6" and "bpcv1-miR-B23" are not valid
+miRNAs = c("hsa-miR-422b", "RNU-6", "mmu-miR-872", "gra-miR157b",
+           "bpcv1-miR-B23", "bpcv1-miR-B1")
+checkMiRNAName(nc, miRNAs)
+```
+
+This time the function reports the names that did not pass the check. They
+are not included in the return value.
+
+## Assess the most likely miRBase version
+
+Sometimes it is useful to know which miRBase version a set of miRNA names
+comes from. `assessVersion` returns the most likely version. The following
+example uses the `example.miRNAs` data set:
+
+```{r assess}
+versionFreq = assessVersion(nc, example.miRNAs)
+head(versionFreq)
+```
+
+The console output shows that the `r length(example.miRNAs)` input names
+contain `r length(unique(example.miRNAs))` unique values, some of which are
+not listed in any miRBase version and were ignored. The return value is a
+`data.frame` with the two columns `version` and `frequency`, ordered by
+frequency and version. Here, `r versionFreq$frequency[1]` of the valid input
+names can be assigned to miRBase version `r versionFreq$version[1]`, the
+highest score, which makes it the most likely miRBase version of the input
+names.
+
+## Translate miRNA names and their sequences
+
+Translating miRNA names to different versions is the most used function.
+Assume that a paper reports the miRNA `"hsa-miR-422b"` as significantly
+differentially expressed. In our own, similar experiment this miRNA does not
+show up, but we do find `"hsa-miR-378a-3p"`, a name from a recent miRBase
+release. As the paper is a few years old, its miRNA may have been renamed
+since. We call `translateMiRNAName` with `"hsa-miR-422b"` and no version, so
+it translates to the current miRBase version (`r currentVersion(nc)`):
+
+```{r translate-simple}
+miRNA.paper = "hsa-miR-422b"
+translateMiRNAName(nc, miRNA.paper)
+```
+
+The two names refer to the same miRNA: `"hsa-miR-422b"` was last listed in
+miRBase 9.2, was named `"hsa-miR-378"` from version 10.0, and is called
+`"hsa-miR-378a-3p"` in the current version.
+
+Another example with more diverse input names, showing the console output and
+the attribute `description`:
+
+```{r translate-mixed}
+miRNAs = c("hsa-miR-128b", "hsa-miR-213", "mmu-miR-302b*",
+           "mmu-miR-872", "ebv-miR-BART5", "bpcv1-miR-B23")
+result = translateMiRNAName(nc, miRNAs,
+                            sequenceFormat = 1,
+                            versions = c(8, 8.1, 18, 22))
+```
+
+The console output shows that one of the input values is not a miRNA
+(`"bpcv1-miR-B23"`) and that another one is not listed in the current miRBase
+version (`"hsa-miR-128b"`). Both are left out of the result:
+
+```{r translate-result}
+result
+```
+
+### Attribute `description`
+
+Whether each input is OK, and if not why, is stored in the attribute
+`description` of the result, a `data.frame` with one row per input value:
+
+```{r translate-description}
+attr(result, "description")
+```
+
+### Attribute `sequence`
+
+To confirm the sequences of the miRNAs in selected miRBase versions, look at
+the attribute `sequence` of the translation result:
+
+```{r translate-sequence}
+attr(result, "sequence")
+```
+
+Because `translateMiRNAName` was called with `sequenceFormat = 1`, the
+attribute contains only the sequence for each version. With
+`sequenceFormat = 2` it combines the name and the sequence in one table:
+
+```{r translate-sequence2}
+result2 = translateMiRNAName(nc, miRNAs,
+                             sequenceFormat = 2,
+                             versions = c(17, 19, 22))
+attr(result2, "sequence")
+```
+
+## Precursors and mature miRNAs
+
+`getPrecursors` returns the precursor (hairpin) miRNAs that mature miRNAs are
+processed from, and `getMatures` returns the mature miRNAs of precursors.
+Both work on one miRBase version, the current one unless `version` is given,
+and return one row per link.
+
+A mature miRNA expressed from several loci has one row per precursor. For
+example, `hsa-let-7a-5p` is processed from three paralogous precursors:
+
+```{r precursors}
+getPrecursors(nc, "hsa-let-7a-5p")
+```
+
+In the other direction, a precursor usually gives rise to a 5p and a 3p arm:
+
+```{r matures}
+getMatures(nc, c("hsa-mir-107", "hsa-mir-21"))
+```
+
+The `source` column says where a link comes from:
+
+- `miRBase`: curated by miRBase (releases 6.0 to 22.0),
+- `gff3`: from the miRBase genome annotation of 31 species, including human,
+  mouse and rat (releases 23 and 23.1),
+- `derived`: for all other species in releases 23 and 23.1. The mature
+  sequence is contained in the precursor and the names follow the miRBase
+  naming scheme. On release 22, this rule reproduces 52,948 of the 52,949
+  curated links; the few extra links connect identical mature sequences to
+  paralogous precursors.
+
+The same link can be followed in an older version, where it comes from the
+curated miRBase data. Before release 23, `hsa-miR-107` had only one arm:
+
+```{r precursors-old}
+getPrecursors(nc, "hsa-miR-107", version = 22)
+```
+
+As with `translateMiRNAName`, names that are not found are reported, and
+listed in the attribute `description`:
+
+```{r precursors-unknown}
+links = getPrecursors(nc, c("hsa-miR-21-5p", "hsa-miR-128b"))
+attr(links, "description")
+```
+
+## Other functions
+
+### List all miRNAs of a miRBase version
+
+`getMirnasForMirbaseVersion` returns all mature (or, with `type = "mi"`,
+precursor) names of one or more miRBase versions and species, one row per
+accession and one column per version. By default the current version is
+added as the last column:
+
+```{r all-mirnas}
+allHsa = getMirnasForMirbaseVersion(nc, version = 21, species = "hsa")
+dim(allHsa)
+head(allHsa)
+```
+
+### Save translation results
+
+To save a translation result to files, call `saveResults` (here with default
+settings):
+
+```{r save, eval = FALSE}
+saveResults(nc, result)
+```
+
+It writes three files: the translation result, its description and the
+sequences. By default they are tab-separated and not quoted. Other options are
+passed on to `utils::write.table`.
+
+### Getter functions
+
+The getter functions return the values of the class attributes:
+
+```{r getters}
+currentVersion(nc)        # most recent miRBase version in the package
+validVersions(nc)         # all supported versions, newest first
+nOrganisms(nc)            # number of species with mature miRNAs
+nTotalEntries(nc)         # mature entries across all versions
+head(validOrganisms(nc))  # organism codes
+```
+
+# Session information
+
+This vignette was generated with R Markdown, using `knitr::rmarkdown` as the
+vignette engine [@knitr1; @knitr2; @knitr3], in the following R session:
+
+```{r session-info}
+sessionInfo()
+```
+
+# References {-}

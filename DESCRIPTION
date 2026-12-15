@@ -13,7 +13,7 @@ Imports: methods, DBI, AnnotationDbi, reshape2
 Depends: miRBaseVersions.db (>= 1.4.0)
 biocViews: Preprocessing, miRNA
 LazyData: TRUE
-Suggests: testthat, knitr, rmarkdown
+Suggests: testthat, knitr, rmarkdown, BiocStyle
 VignetteBuilder: knitr
 RoxygenNote: 7.3.3
 NeedsCompilation: no
