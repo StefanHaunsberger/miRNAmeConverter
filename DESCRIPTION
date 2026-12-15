@@ -1,7 +1,7 @@
 Package: miRNAmeConverter
 Type: Package
 Title: Convert miRNA Names to Different miRBase Versions
-Version: 1.43.1
+Version: 1.43.2
 Authors@R: person("Stefan", "Haunsberger", "J.", email =
         "stefan.haunsberger@gmail.com", role = c("aut", "cre"))
 Description: Translating mature miRNA names to different
@@ -10,7 +10,7 @@ Description: Translating mature miRNA names to different
         a given set of names (data from http://www.mirbase.org/).
 License: Artistic-2.0
 Imports: methods, DBI, AnnotationDbi, reshape2
-Depends: miRBaseVersions.db (>= 1.3.0)
+Depends: miRBaseVersions.db (>= 1.4.0)
 biocViews: Preprocessing, miRNA
 LazyData: TRUE
 Suggests: testthat, knitr, rmarkdown

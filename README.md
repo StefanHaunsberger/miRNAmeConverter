@@ -136,11 +136,11 @@ An instance of the `MiRNANameConverter` class can be created by calling the
 ```r
 > MiRNANameConverter()
 An object of class: MiRNANameConverter
-- Most recent miRBase version provided in the package:[1] 22.1
-- Valid miRBase versions:  [1] 22.1 22.0 21.0 20.0 19.0 18.0 17.0 16.0 15.0 14.0 13.0 12.0 11.0 10.1
-[15] 10.0  9.2  9.1  9.0  8.2  8.1  8.0  7.1  6.0
-- Number of species: [1] 277
-- Number of database entries among all versions: [1] 291613
+- Most recent miRBase version provided in the package:[1] 23.1
+- Valid miRBase versions:  [1] 23.1 23.0 22.1 22.0 21.0 20.0 19.0 18.0 17.0 16.0 15.0 14.0 13.0 12.0 11.0
+[16] 10.1 10.0  9.2  9.1  9.0  8.2  8.1  8.0  7.1  6.0
+- Number of species: [1] 329
+- Number of database entries among all versions: [1] 441615
 ```
 
 
@@ -202,19 +202,19 @@ previous paper was released a couple of years ago so there might be a chance
 that their miRNA could now run under a different name. We apply the
 `translateMiRNAName` function with `hsa-miR-422b` as miRNA parameter and no
 version. With no given version the function returns the current miRBase version
-(22.1) by default.
+(23.1) by default.
 
 ```r
 > miRNA.paper = "hsa-miR-422b";
 > nc = MiRNANameConverter()             # Create MiRNANameConverter object
 > translateMiRNAName(nc, miRNA.paper)   # Translate miRNA names
-                   mimat        input           v22.1
+                   mimat        input           v23.1
 MIMAT0000732 MIMAT0000732 hsa-miR-422b hsa-miR-378a-3p
 ```
 
 The result shows that these two miRNAs are actually the same. This is because
 `"hsa-miR-422b"` is last listed in miRBase version 9.2. In version 10.0 it was
-named `"hsa-miR-378"` which in the current version 22.1 runs under the name
+named `"hsa-miR-378"` which in the current version 23.1 runs under the name
 `"hsa-miR-378a-3p"`.
 
 Another example with more diverse input names is shown below, with the 
@@ -232,7 +232,7 @@ respective console output and the entry in the attribute `description`.
                               )        
 Following miRNA will be neglected (not listed in miRBase):
 bpcv1-miR-B23
-Following miRNA is not listed in the current miRBase version 22.1.
+Following miRNA is not listed in the current miRBase version 23.1.
 hsa-miR-128b
 ```
 
@@ -273,7 +273,7 @@ mmu-miR-872     mmu-miR-872
                                                                information
 bpcv1-miR-B23               This name is not listed in any miRBase version.
 ebv-miR-BART5                                                            OK
-hsa-miR-128b  This miRNA is not listed in the current miRBase version 22.1.
+hsa-miR-128b  This miRNA is not listed in the current miRBase version 23.1.
 hsa-miR-213                                                              OK
 mmu-miR-302b*                                                            OK
 mmu-miR-872                                                              OK
@@ -324,7 +324,7 @@ result = translateMiRNAName(            # Translate names
 ```
 ## 	Following miRNA will be neglected (not listed in miRBase):
 ## bpcv1-miR-B23
-## 	Following miRNA is not listed in the current miRBase version 22.1.
+## 	Following miRNA is not listed in the current miRBase version 23.1.
 ## hsa-miR-128b
 ```
 
@@ -354,6 +354,32 @@ MIMAT0003373  ACUUUAACAUGGGAAUGCUUUCU
 MIMAT0003413 CAAGGUGAAUAUAGCUGCCCAUCG
 MIMAT0004934    AAGGUUACUUGUUAGUUCAGG
 ```
+
+### Precursors and mature miRNAs
+
+`getPrecursors` returns the precursor (hairpin) miRNAs a mature miRNA is
+processed from, and `getMatures` the mature miRNAs of a precursor. Both use
+the current miRBase version unless `version` is given, and have one row per
+link:
+
+```r
+> nc = MiRNANameConverter()
+> getPrecursors(nc, "hsa-let-7a-5p")
+          input        mature        mimat    precursor        mi version source
+1 hsa-let-7a-5p hsa-let-7a-5p MIMAT0000062 hsa-let-7a-1 MI0000060    23.1   gff3
+2 hsa-let-7a-5p hsa-let-7a-5p MIMAT0000062 hsa-let-7a-2 MI0000061    23.1   gff3
+3 hsa-let-7a-5p hsa-let-7a-5p MIMAT0000062 hsa-let-7a-3 MI0000062    23.1   gff3
+> getMatures(nc, "hsa-mir-107")
+        input         mature        mimat   precursor        mi version source
+1 hsa-mir-107 hsa-miR-107-3p MIMAT0000104 hsa-mir-107 MI0000114    23.1   gff3
+2 hsa-mir-107 hsa-miR-107-5p MIMAT0050677 hsa-mir-107 MI0000114    23.1   gff3
+```
+
+The `source` column says where a link comes from: `miRBase` (releases
+6.0–22.0), `gff3` (releases 23 and 23.1, the miRBase genome annotation of 31
+species, including human, mouse and rat) or `derived` (releases 23 and 23.1,
+all other species: the mature sequence is contained in the precursor and the
+names follow the miRBase naming scheme).
 
 ### Retrieve all miRNAs from different miRBase versions
 

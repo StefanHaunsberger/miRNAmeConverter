@@ -222,7 +222,7 @@ previous paper was released a couple of years ago so there might be a chance
 that their miRNA could now run under a different name. We apply the
 `translateMiRNAName` function with `hsa-miR-422b` as miRNA parameter and no
 version. With no given version the function returns the current miRBase version
-(22.1) by default.
+(23.1) by default.
 ```{r highlight = TRUE}
 miRNA.paper = "hsa-miR-422b";
 nc = MiRNANameConverter();             # Create MiRNANameConverter object
@@ -231,7 +231,7 @@ translateMiRNAName(nc, miRNA.paper);   # Translate miRNA names
 
 The result shows that these two miRNAs are actually the same. This is because
 `"hsa-miR-422b"` is last listed in miRBase version 9.2. In version 10.0 it was
-named `"hsa-miR-378"` which in the current version 22.1 runs under the name
+named `"hsa-miR-378"` which in the current version 23.1 runs under the name
 `"hsa-miR-378a-3p"`.
 
 Another example with more diverse input names is shown below, with the 
@@ -289,7 +289,25 @@ result = translateMiRNAName(            # Translate names
 attr(result, 'sequence');
 ```
 
-### 3.4 Other functions
+### 3.4 Precursors and mature miRNAs
+
+`getPrecursors` returns the precursor (hairpin) miRNAs a mature miRNA is
+processed from, and `getMatures` the mature miRNAs of a precursor. Both use
+the current miRBase version unless `version` is given, and return one row per
+link. A mature miRNA expressed from several loci, such as `hsa-let-7a-5p`, has
+one row per precursor:
+```{r highlight = TRUE}
+getPrecursors(nc, "hsa-let-7a-5p");
+getMatures(nc, "hsa-mir-107");
+```
+
+The `source` column says where a link comes from: `miRBase` (releases
+6.0 to 22.0), `gff3` (releases 23 and 23.1, the miRBase genome annotation of
+31 species) or `derived` (releases 23 and 23.1, all other species: the mature
+sequence is contained in the precursor and the names follow the miRBase
+naming scheme).
+
+### 3.5 Other functions
 
 #### Save translation results
 

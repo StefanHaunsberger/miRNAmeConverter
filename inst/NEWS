@@ -1,3 +1,24 @@
+CHANGES IN VERSION 1.43.2
+-------------------------
+
+NEW FEATURES
+
+    o Support for miRBase releases 23 and 23.1. The default translation
+      target (`currentVersion`) is now 23.1.
+
+    o New functions `getPrecursors()` and `getMatures()` return the links
+      between mature miRNAs and their precursor (hairpin) miRNAs in a given
+      miRBase version, in either direction. A `source` column says whether a
+      link is curated by miRBase ('miRBase', 'gff3') or derived from sequence
+      and naming ('derived', releases 23 and 23.1 for species without
+      miRBase genome annotation).
+
+SIGNIFICANT USER-LEVEL CHANGES
+
+    o `validVersions()` now lists versions newest first.
+    o Requires miRBaseVersions.db (>= 1.4.0).
+
+
 CHANGES IN VERSION 1.43.1
 -------------------------
 

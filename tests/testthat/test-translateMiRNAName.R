@@ -153,11 +153,24 @@ test_that("v22.1 alias yields identical results to v22.0", {
 
         });
 
-test_that("currentVersion is 22.1 and validVersions covers 22.0/22.1", {
+test_that("currentVersion is 23.1 and validVersions covers 22.0-23.1", {
 
-            expect_equal(currentVersion(nc), 22.1)
-            expect_true(22.0 %in% validVersions(nc))
-            expect_true(22.1 %in% validVersions(nc))
+            expect_equal(currentVersion(nc), 23.1)
+            for (v in c(22.0, 22.1, 23.0, 23.1)) {
+                expect_true(v %in% validVersions(nc), info = v)
+            }
+
+        });
+
+test_that("names renamed in miRBase 23 translate to the new name", {
+
+            # miRBase 23 renamed hsa-miR-107 to hsa-miR-107-3p (MIMAT0000104)
+            # when the 5p arm was added.
+            r = translateMiRNAName(nc, "hsa-miR-107",
+                                   versions = c(22.0, 23.0, 23.1), verbose = FALSE)
+            expect_equal(r$v22.0, "hsa-miR-107")
+            expect_equal(r$v23.0, "hsa-miR-107-3p")
+            expect_equal(r$v23.1, "hsa-miR-107-3p")
 
         });
 

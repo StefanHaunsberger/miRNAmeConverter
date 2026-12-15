@@ -109,7 +109,7 @@ setMethod(
       con = .dbconn(.Object);
       # Recive all version numbers from the db
       versions = (DBI::dbGetQuery(con,
-                             "SELECT number AS version FROM version;"))$version;
+                             "SELECT number AS version FROM version ORDER BY number DESC;"))$version;
       validVersions(.Object) = versions;
       currentVersion(.Object) = as.numeric(
                                     AnnotationDbi::dbmeta(con,
