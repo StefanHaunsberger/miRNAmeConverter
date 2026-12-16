@@ -2,7 +2,6 @@
 .Rhistory
 .RData
 .Rmd*
-.Rbuildignore
 *.Rproj
 ..Rcheck/
 inst/doc
