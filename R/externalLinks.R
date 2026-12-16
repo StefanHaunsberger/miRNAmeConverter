@@ -7,19 +7,19 @@
 ## accession: `mi_xref` keeps links of hairpins retired before its release,
 ## and some of their names now belong to other hairpins.
 
-.externalLinks = function(this, miRNAs, type, databases) {
-
-    if (!is.character(miRNAs)) {
-        stop(sprintf("Class of miRNAs ('%s') should be 'character'.",
-                     class(miRNAs)[1]));
-    }
-    con = this@.dbconn;
+## Release and database names of mi_xref, and the validated 'databases'
+## argument (NULL = all, else matched case-insensitively). Shared by
+## getExternalLinks and annotateMiRNAs.
+.xrefDatabases = function(con, databases) {
     if (!DBI::dbExistsTable(con, "mi_xref")) {
-        stop("The installed miRBaseVersions.db has no links to external databases (table 'mi_xref'); version 1.5.0 or later is needed.");
+        stop("The installed miRBaseVersions.db has no links to external ",
+                "databases (table 'mi_xref'); version 1.5.0 or later is needed.");
     }
-    release = DBI::dbGetQuery(con, "SELECT DISTINCT version FROM mi_xref")$version;
+    release = DBI::dbGetQuery(con,
+        "SELECT DISTINCT version FROM mi_xref")$version;
     if (length(release) != 1L) {
-        stop("Table 'mi_xref' should hold the links of exactly one miRBase release.");
+        stop("Table 'mi_xref' should hold the links of exactly one ",
+                "miRBase release.");
     }
     available = DBI::dbGetQuery(con,
         "SELECT DISTINCT database FROM mi_xref ORDER BY database")$database;
@@ -27,16 +27,31 @@
         databases = available;
     } else {
         if (!is.character(databases) || length(databases) == 0L) {
-            stop("'databases' must be NULL or a character vector of database names.");
+            stop("'databases' must be NULL or a character vector of ",
+                    "database names.");
         }
         idx = match(toupper(databases), toupper(available));
         if (anyNA(idx)) {
             stop(sprintf("Unknown database(s): %s. Available: %s.",
-                         paste(databases[is.na(idx)], collapse = ", "),
-                         paste(available, collapse = ", ")));
+                            paste(databases[is.na(idx)], collapse = ", "),
+                            paste(available, collapse = ", ")));
         }
         databases = unique(available[idx]);
     }
+    list(release = release, available = available, databases = databases);
+}
+
+.externalLinks = function(this, miRNAs, type, databases) {
+
+    if (!is.character(miRNAs)) {
+        stop(sprintf("Class of miRNAs ('%s') should be 'character'.",
+                        class(miRNAs)[1]));
+    }
+    con = this@.dbconn;
+    xr = .xrefDatabases(con, databases);
+    release = xr$release;
+    available = xr$available;
+    databases = xr$databases;
 
     inputs = unique(.check(miRNAs));
     inputs = inputs[!is.na(inputs) & nzchar(inputs)];
@@ -55,15 +70,15 @@
         hits = DBI::dbGetQuery(con, sprintf(
             "SELECT m.name AS mature, m.accession AS mimat,
                     h.name AS precursor, h.accession AS mi
-             FROM mi2mimat l
-             JOIN mimat m ON m.accession = l.accession_mimat AND m.version = l.version
-             JOIN mi h ON h.accession = l.accession_mi AND h.version = l.version
-             WHERE l.version = %s AND UPPER(m.name) IN (\"%s\")",
+                FROM mi2mimat l
+                JOIN mimat m ON m.accession = l.accession_mimat AND m.version = l.version
+                JOIN mi h ON h.accession = l.accession_mi AND h.version = l.version
+                WHERE l.version = %s AND UPPER(m.name) IN (\"%s\")",
             rel, inList));
     } else {
         hits = DBI::dbGetQuery(con, sprintf(
             "SELECT NULL AS mature, NULL AS mimat, name AS precursor, accession AS mi
-             FROM mi WHERE version = %s AND UPPER(name) IN (\"%s\")",
+                FROM mi WHERE version = %s AND UPPER(name) IN (\"%s\")",
             rel, inList));
         names = hits$precursor;
     }
@@ -72,7 +87,7 @@
     }
     xref = DBI::dbGetQuery(con, sprintf(
         "SELECT accession_mi AS mi, database, xref FROM mi_xref
-         WHERE accession_mi IN (\"%s\") AND database IN (\"%s\")",
+            WHERE accession_mi IN (\"%s\") AND database IN (\"%s\")",
         paste(unique(hits$mi), collapse = "\", \""), dbList));
     df = merge(hits, xref, by = "mi");
 
@@ -83,9 +98,9 @@
     df$input = inputs[match(toupper(key), toupper(inputs))];
     df$version = rep(release, nrow(df));
     df = df[order(match(df$input, inputs), df$mature, df$precursor,
-                  df$database, df$xref, method = "radix"),
+                    df$database, df$xref, method = "radix"),
             c("input", "mature", "mimat", "precursor", "mi", "database",
-              "xref", "version"), drop = FALSE];
+                "xref", "version"), drop = FALSE];
     rownames(df) = NULL;
 
     what = if (type == "mimat") "mature miRNA" else "precursor (hairpin)";
@@ -95,10 +110,10 @@
         "translateMiRNAName() for a name from an older release."),
         what, release, other);
     noLinks = sprintf("No links to %s in miRBase %2.1f.",
-                      if (length(databases) == length(available))
-                          "external databases"
-                      else paste(databases, collapse = ", "),
-                      release);
+                        if (length(databases) == length(available))
+                            "external databases"
+                        else paste(databases, collapse = ", "),
+                        release);
     description = data.frame(
         input.miRNA = inputs,
         information = ifelse(linked, "OK", ifelse(found, noLinks, notFound)),

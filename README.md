@@ -397,6 +397,28 @@ precursor names and `databases` to restrict the result:
 3 hsa-miR-21-5p hsa-miR-21-5p MIMAT0000076 hsa-mir-21 MI0000077 RNAcentral URS00000AF93C_9606    23.1
 ```
 
+### Annotate a list of miRNAs
+
+`annotateMiRNAs` does all of the above in one call and returns one row per
+input, in input order: names from older releases are translated, and each
+row gets the current accession and name, the sequences (unless
+`sequences = FALSE`), the precursors with the provenance of the links, and
+one column per external database. Several precursors or IDs are joined with
+`;`:
+
+```r
+> annotateMiRNAs(nc, c("hsa-miR-213", "hsa-let-7a-5p", "hsa-miR-128b"),
++                databases = c("HGNC", "EntrezGene"), sequences = FALSE)
+1 of 3 input(s) could not be annotated; see attr(, "description").
+          input        mimat          mature                            mi                              precursor         source              HGNC           EntrezGene version
+1   hsa-miR-213 MIMAT0000270 hsa-miR-181a-3p                     MI0000289                         hsa-mir-181a-1           gff3             31590               406995    23.1
+2 hsa-let-7a-5p MIMAT0000062   hsa-let-7a-5p MI0000060;MI0000061;MI0000062 hsa-let-7a-1;hsa-let-7a-2;hsa-let-7a-3 gff3;gff3;gff3 31476;31477;31478 406881;406882;406883    23.1
+3  hsa-miR-128b         <NA>            <NA>                          <NA>                                   <NA>           <NA>              <NA>                 <NA>      NA
+```
+
+Use `type = "mi"` for precursor names. Accessions (`MIMAT…`, `MI…`) are
+accepted too.
+
 ### Retrieve all miRNAs from different miRBase versions
 
 In cases where one has a dataframe with expression values and miRNA names from 

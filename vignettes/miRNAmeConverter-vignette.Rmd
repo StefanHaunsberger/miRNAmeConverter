@@ -318,6 +318,40 @@ links = getExternalLinks(nc, c("hsa-mir-21", "hsa-miR-21-5p"))
 attr(links, "description")
 ```
 
+## Annotate a list of miRNAs
+
+`annotateMiRNAs` combines the functions above. It returns one row per input,
+in the same order, so the result can be bound to a table of results with
+`cbind`. Names from older releases are translated to the current one, and
+each row gets the current accession and name, the sequences, the precursors
+and the external identifiers:
+
+```{r annotate}
+ann = annotateMiRNAs(nc, c("hsa-miR-213", "hsa-let-7a-5p", "hsa-miR-128b"),
+                     databases = c("HGNC", "EntrezGene"), sequences = FALSE)
+ann
+attr(ann, "description")
+```
+
+A mature miRNA from several loci has its precursors joined with `;` in one
+cell, sorted by name, and `mi`, `precursor`, `precursor.sequence` and
+`source` list them in the same order. A database cell holds the unique
+identifiers of all these precursors, but is not aligned with them; use
+`getExternalLinks` for the exact pairs.
+
+With `type = "mi"` the input is precursor names (or `MI` accessions), and the
+mature miRNAs are listed instead:
+
+```{r annotate-mi}
+annotateMiRNAs(nc, "hsa-mir-107", type = "mi", sequences = FALSE)
+```
+
+Names are matched ignoring case. A name that belonged to different
+accessions over the releases is resolved to the accession that carried it
+most recently, and the description says so; `translateMiRNAName` leaves such
+names out. A name carried by two accessions in the same release cannot be
+resolved, but its accession can be given instead.
+
 ## Other functions
 
 ### List all miRNAs of a miRBase version

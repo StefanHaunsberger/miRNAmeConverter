@@ -10,6 +10,18 @@ NEW FEATURES
       precursor ("mi") names; `databases` restricts the result. Mature
       miRNAs get the links of each of their precursors.
 
+    o New function `annotateMiRNAs()` returns one row per input name or
+      accession, in input order: the accession and name in the current
+      miRBase release, the sequence, the precursors (or mature miRNAs), the
+      provenance of these links and the external IDs, one column per
+      database. Names from older releases are translated (`translate =
+      TRUE`); a name that belonged to several accessions resolves to its
+      most recent holder. The `description` attribute says what happened to
+      each input.
+
+    o `getExternalLinks()` is much faster for long lists of mature names
+      (300 names: 16 s -> 0.4 s).
+
 SIGNIFICANT USER-LEVEL CHANGES
 
     o Requires miRBaseVersions.db (>= 1.5.0).
