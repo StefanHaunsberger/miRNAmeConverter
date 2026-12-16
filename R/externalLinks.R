@@ -45,7 +45,9 @@
     dbList = paste(databases, collapse = "\", \"");
 
     ## Three simple queries, merged in R: LEFT JOINs over these unindexed
-    ## tables are several times slower.
+    ## tables are several times slower. The mature query starts from
+    ## mi2mimat, as in getPrecursors: starting from mimat made it grow
+    ## steeply with the number of names (16 s for 300).
     if (type == "mimat") {
         names = DBI::dbGetQuery(con, sprintf(
             "SELECT name FROM mimat WHERE version = %s AND UPPER(name) IN (\"%s\")",
@@ -53,10 +55,10 @@
         hits = DBI::dbGetQuery(con, sprintf(
             "SELECT m.name AS mature, m.accession AS mimat,
                     h.name AS precursor, h.accession AS mi
-             FROM mimat m
-             JOIN mi2mimat l ON l.accession_mimat = m.accession AND l.version = m.version
-             JOIN mi h ON h.accession = l.accession_mi AND h.version = m.version
-             WHERE m.version = %s AND UPPER(m.name) IN (\"%s\")",
+             FROM mi2mimat l
+             JOIN mimat m ON m.accession = l.accession_mimat AND m.version = l.version
+             JOIN mi h ON h.accession = l.accession_mi AND h.version = l.version
+             WHERE l.version = %s AND UPPER(m.name) IN (\"%s\")",
             rel, inList));
     } else {
         hits = DBI::dbGetQuery(con, sprintf(
