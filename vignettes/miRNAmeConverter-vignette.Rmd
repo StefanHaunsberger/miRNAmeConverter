@@ -50,9 +50,12 @@ The main functions of _miRNAmeConverter_
 
 - check mature miRNA names for validity,
 - determine the most likely miRBase version of a given set of miRNAs,
-- translate mature miRNA names to different versions (including sequences) and
+- translate mature miRNA names to different versions (including sequences),
 - link mature miRNAs to their precursors, and precursors to their mature
-  miRNAs.
+  miRNAs,
+- link miRNAs to external databases (EntrezGene, HGNC, MGI, MirGeneDB,
+  Reactome, RNAcentral and Rfam) and
+- annotate a list of miRNAs in one call, with one row per input.
 
 Translating miRNA names to different versions is especially useful when
 combining miRBase with other tools. Target databases such as

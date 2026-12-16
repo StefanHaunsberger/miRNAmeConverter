@@ -4,53 +4,60 @@
 \name{miRNAmeConverter}
 \alias{miRNAmeConverter-package}
 \alias{miRNAmeConverter}
-\title{MiRNANameConverter constructor}
+\title{miRNAmeConverter: convert miRNA names between miRBase versions}
 \description{
-This function returns an instance of a MiRNANAmeConverter class.
-Handling mature miRNA names from different miRBase versions
-This package contains algorithms for dealing with mature miRNA names
+This package contains algorithms for dealing with miRNA names
 from different miRBase release versions. The functions are provided in form
-of methods as part of the \code{MiRNANameConverter}-class. The data of all
-the miRBase release versions is stored in the \code{miRBaseVersions.db}
-annotation package.
-The \emph{MiRNAmeConverter} package contains one class that has two
-categories of functions: getters-functions and algorithms.
+of methods of the \code{MiRNANameConverter} class, created with
+\code{\link{MiRNANameConverter}()}. The data of all the miRBase release
+versions is stored in the \code{miRBaseVersions.db} annotation package.
 }
-\section{Classes}{
-
-The \code{MiRNANameConverter}
-}
-
 \section{Getter functions}{
 
-The getter functions provide access to the slots of the class.
+\code{\link{currentVersion}}, \code{\link{validVersions}},
+\code{\link{validOrganisms}}, \code{\link{nOrganisms}} and
+\code{\link{nTotalEntries}} give access to the slots of the class.
 }
 
-\section{Algorithms}{
+\section{Mature miRNA names across versions}{
 
-There are three algorithms for dealing with miRNA names from different
-miRBase releases, the \code{\link{assessVersion}},
-\code{\link{checkMiRNAName}} and \code{\link{translateMiRNAName}}.
 \describe{
-  \item{\code{\link{translateMiRNAName}}}{The algorithm coded in this
-         function can translate given miRNA names to different
-         miRBase release versions.}
-  \item{\code{\link{checkMiRNAName}}}{This function is used to check if a
-         given miRNA name is listed in the current miRBase release.}
-  \item{\code{\link{assessVersion}}}{The \emph{assessVersion}}-function is
-         useful when one wants to assess the miRBase version of a given set
-         of mature miRNA names.
+  \item{\code{\link{checkMiRNAName}}}{Checks whether names are listed in
+        miRBase.}
+  \item{\code{\link{assessVersion}}}{Assesses the most likely miRBase
+        version of a set of mature miRNA names.}
+  \item{\code{\link{translateMiRNAName}}}{Translates mature miRNA names
+        to other miRBase versions, optionally with sequences.}
+  \item{\code{\link{getMirnasForMirbaseVersion}}}{Lists all mature or
+        precursor miRNAs of miRBase versions and species.}
+  \item{\code{\link{saveResults}}}{Writes translation results to files.}
+}
+}
+
+\section{Precursors, external databases and annotation}{
+
+\describe{
+  \item{\code{\link{getPrecursors}}, \code{\link{getMatures}}}{Link
+        mature miRNAs to their precursors and back, in one miRBase
+        version.}
+  \item{\code{\link{getExternalLinks}}}{Returns the identifiers miRBase
+        links miRNAs to in EntrezGene, HGNC, MGI, MirGeneDB, Reactome,
+        RNAcentral and Rfam.}
+  \item{\code{\link{annotateMiRNAs}}}{Returns one row per input with the
+        current accession, name, sequence, precursors or matures and
+        external identifiers.}
 }
 }
 
 \examples{
 # Translate a mature miRNA name to miRBase version 21.0
 nc = MiRNANameConverter(); # Object instantiation
-translateMiRNAName(nc, "hsa-miR-29a", version = 21.0)
+translateMiRNAName(nc, "hsa-miR-29a", versions = 21.0)
 }
 \seealso{
 \emph{miRBaseVersions.db} for more information about the
-database holding all major miRBase release versions)
+database holding all major miRBase release versions. The vignette
+(\code{browseVignettes("miRNAmeConverter")}) has worked examples.
 }
 \author{
 Stefan Haunsberger \email{stefanhaunsberger@rcsi.ie}

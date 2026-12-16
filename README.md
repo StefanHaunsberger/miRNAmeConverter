@@ -69,14 +69,18 @@ The _miRNAmeConverter_ package delivers results in a fast and transparent way.
 The main functions
 
 - check for validity of mature miRNA names,
-- determine the most likely miRBase version of a given set of miRNAs and
-- translate mature miRNA names to different versions (incl. sequences). 
+- determine the most likely miRBase version of a given set of miRNAs,
+- translate mature miRNA names to different versions (incl. sequences),
+- link mature miRNAs to their precursors, and precursors to their mature
+  miRNAs,
+- link miRNAs to external databases (EntrezGene, HGNC, MGI, MirGeneDB,
+  Reactome, RNAcentral and Rfam) and
+- annotate a list of miRNAs in one call, with one row per input.
 
 The core function, translating miRNA names to different versions, is especially 
-useful when dealing with miRNA tools other than miRBase. To retrieve targets 
-from [miRTarBase](http://mirtarbase.mbc.nctu.edu.tw/index.php), for example, 
-the miRNA name from version 20 is required, whereas the website 
-[miRecords](http://c1.accurascience.com/miRecords/) only accepts version 17.
+useful when dealing with miRNA tools other than miRBase. Target databases such
+as [miRTarBase](https://mirtarbase.cuhk.edu.cn/), for example, are built on a
+specific miRBase release and expect its names.
 The miRNAmeConverter can manage large sets of miRNA names and hence can be 
 easily implemented into workflows.
 
@@ -115,11 +119,15 @@ All methods can be displayed by
 ```
 
 ```
-#  [1] "assessVersion"           "checkMiRNAName"          "currentVersion"         
-#  [4] "example.miRNAs"          "getMirbaseVersionsXandY" "MiRNANameConverter"     
-#  [7] "nOrganisms"              "nTotalEntries"           "saveResults"            
-# [10] "show"                    "translateMiRNAName"      "validOrganisms"         
-# [13] "validVersions"          
+#  [1] "annotateMiRNAs"             "assessVersion"             
+#  [3] "checkMiRNAName"             "currentVersion"            
+#  [5] "example.miRNAs"             "getExternalLinks"          
+#  [7] "getMatures"                 "getMirnasForMirbaseVersion"
+#  [9] "getPrecursors"              "MiRNANameConverter"        
+# [11] "nOrganisms"                 "nTotalEntries"             
+# [13] "saveResults"                "show"                      
+# [15] "translateMiRNAName"         "validOrganisms"            
+# [17] "validVersions"             
 ```
 
 The slot names (attributes) of the class can be displayed by
