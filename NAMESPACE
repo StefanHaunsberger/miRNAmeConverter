@@ -4,6 +4,7 @@ export(MiRNANameConverter)
 export(assessVersion)
 export(checkMiRNAName)
 export(currentVersion)
+export(getExternalLinks)
 export(getMatures)
 export(getMirnasForMirbaseVersion)
 export(getPrecursors)
@@ -18,5 +19,8 @@ import(AnnotationDbi)
 import(DBI)
 import(miRBaseVersions.db)
 import(reshape2)
-importFrom(DBI,dbGetQuery)
+importFrom(DBI,
+  dbExistsTable,
+  dbGetQuery
+)
 importFrom(methods,new)

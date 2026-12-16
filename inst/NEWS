@@ -1,3 +1,19 @@
+CHANGES IN VERSION 1.43.3
+-------------------------
+
+NEW FEATURES
+
+    o New function `getExternalLinks()` returns the identifiers miRBase
+      links mature or precursor miRNAs to in EntrezGene, HGNC, MGI,
+      MirGeneDB, Reactome, RNAcentral and Rfam (miRBase 23.1, from
+      `id_mapping.tsv`). `type` selects mature ("mimat", default) or
+      precursor ("mi") names; `databases` restricts the result. Mature
+      miRNAs get the links of each of their precursors.
+
+SIGNIFICANT USER-LEVEL CHANGES
+
+    o Requires miRBaseVersions.db (>= 1.5.0).
+
 CHANGES IN VERSION 1.43.2
 -------------------------
 

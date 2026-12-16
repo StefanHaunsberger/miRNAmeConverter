@@ -381,6 +381,22 @@ species, including human, mouse and rat) or `derived` (releases 23 and 23.1,
 all other species: the mature sequence is contained in the precursor and the
 names follow the miRBase naming scheme).
 
+### Links to external databases
+
+`getExternalLinks` returns the identifiers miRBase links a miRNA to in
+EntrezGene, HGNC, MGI, MirGeneDB, Reactome, RNAcentral and Rfam. miRBase
+publishes these links for precursors in the latest release (23.1) only, so a
+mature miRNA gets the links of its precursor(s). Use `type = "mi"` for
+precursor names and `databases` to restrict the result:
+
+```r
+> getExternalLinks(nc, "hsa-miR-21-5p", databases = c("HGNC", "EntrezGene", "RNAcentral"))
+          input        mature        mimat  precursor        mi   database               xref version
+1 hsa-miR-21-5p hsa-miR-21-5p MIMAT0000076 hsa-mir-21 MI0000077 EntrezGene             406991    23.1
+2 hsa-miR-21-5p hsa-miR-21-5p MIMAT0000076 hsa-mir-21 MI0000077       HGNC              31586    23.1
+3 hsa-miR-21-5p hsa-miR-21-5p MIMAT0000076 hsa-mir-21 MI0000077 RNAcentral URS00000AF93C_9606    23.1
+```
+
 ### Retrieve all miRNAs from different miRBase versions
 
 In cases where one has a dataframe with expression values and miRNA names from 

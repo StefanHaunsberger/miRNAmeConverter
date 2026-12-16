@@ -287,6 +287,37 @@ links = getPrecursors(nc, c("hsa-miR-21-5p", "hsa-miR-128b"))
 attr(links, "description")
 ```
 
+## Links to external databases
+
+`getExternalLinks` returns the identifiers that miRBase links a miRNA to in
+other databases: EntrezGene, HGNC, MGI, MirGeneDB, Reactome, RNAcentral and
+Rfam. miRBase publishes these links for precursors, and only for the latest
+release (`r currentVersion(nc)`). A mature miRNA therefore gets the links of
+each of its precursors, and names are looked up in that release only:
+translate older names with `translateMiRNAName` first.
+
+```{r xrefs}
+getExternalLinks(nc, "hsa-let-7a-5p", databases = c("HGNC", "EntrezGene"))
+```
+
+Precursor names need `type = "mi"`. Without `databases`, all links are
+returned:
+
+```{r xrefs-mi}
+getExternalLinks(nc, "hsa-mir-21", type = "mi")
+```
+
+The identifiers are as miRBase publishes them, so HGNC and MGI identifiers
+are bare numbers. Coverage is partial: about half of the precursors have
+links, most of them to MirGeneDB and EntrezGene. The attribute `description`
+says whether a name was found, and hints at the other `type` when it was
+not:
+
+```{r xrefs-unknown}
+links = getExternalLinks(nc, c("hsa-mir-21", "hsa-miR-21-5p"))
+attr(links, "description")
+```
+
 ## Other functions
 
 ### List all miRNAs of a miRBase version
